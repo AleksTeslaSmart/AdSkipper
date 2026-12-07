@@ -18,4 +18,7 @@
     <string name="done_title">Her şey çalışıyor</string>
     <string name="done_text">YouTube reklamları artık kendiliğinden geçilir. Bunu yalnızca bir kez yapmanız gerekir: yeniden başlatma ve güncellemelerden sonra da açık kalır.</string>
     <string name="version">Sürüm %s</string>
+    <string name="notif_channel">AdSkipper durumu</string>
+    <string name="notif_title">AdSkipper kapandı</string>
+    <string name="notif_text">Reklamlar artık geçilmiyor. Yeniden açmak için dokunun.</string>
 </resources>

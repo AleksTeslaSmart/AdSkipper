@@ -20,4 +20,7 @@
     <string name="done_title">Everything works</string>
     <string name="done_text">YouTube ads will now be skipped automatically. You only need to do this once: it stays on after restarts and updates.</string>
     <string name="version">Version %s</string>
+    <string name="notif_channel">AdSkipper status</string>
+    <string name="notif_title">AdSkipper was turned off</string>
+    <string name="notif_text">Ads aren’t being skipped. Tap to turn it back on.</string>
 </resources>

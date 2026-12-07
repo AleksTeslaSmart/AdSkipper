@@ -18,4 +18,7 @@
     <string name="done_title">Todo funciona</string>
     <string name="done_text">Los anuncios de YouTube ya se saltan solos. Solo hay que hacerlo una vez: sigue activado tras reiniciar y actualizar.</string>
     <string name="version">Versión %s</string>
+    <string name="notif_channel">Estado de AdSkipper</string>
+    <string name="notif_title">AdSkipper se ha desactivado</string>
+    <string name="notif_text">Los anuncios ya no se saltan. Toca para volver a activarlo.</string>
 </resources>

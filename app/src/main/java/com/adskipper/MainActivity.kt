@@ -47,6 +47,7 @@ class MainActivity : Activity() {
         const val PREF_AWAITING = "awaiting_enable"
         /** Ставится, когда человек открывал экран «О приложении» (шаг 1). */
         private const val PREF_UNLOCK_VISITED = "unlock_visited"
+        private const val PREF_ASKED_NOTIF = "asked_notifications"
     }
 
     private val prefs by lazy { getSharedPreferences("adskipper", Context.MODE_PRIVATE) }
@@ -74,6 +75,20 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        try {
+            Watchdog.schedule(this)
+            Watchdog.check(this)
+            // Сервис работает — один раз просим разрешение на уведомления, чтобы сторож
+            // мог сообщить, если сервис выключится (Android 13+ спрашивает это отдельно).
+            if (Build.VERSION.SDK_INT >= 33 && Watchdog.isServiceEnabled(this) && !Watchdog.canNotify(this) &&
+                !prefs.getBoolean(PREF_ASKED_NOTIF, false)
+            ) {
+                prefs.edit().putBoolean(PREF_ASKED_NOTIF, true).apply()
+                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
+            }
+        } catch (e: Exception) {
+            // сторож — не главное, экран должен открыться в любом случае
+        }
         // Вернулись из настроек, а сервис так и не включился — значит, скорее всего,
         // блокировка не снята: снова показываем шаг 1 активным.
         if (prefs.getBoolean(PREF_AWAITING, false) && !isServiceEnabled()) {

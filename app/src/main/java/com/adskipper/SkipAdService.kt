@@ -106,19 +106,33 @@ class SkipAdService : AccessibilityService() {
     private var adActive = false
 
     // Слова для поиска: язык телефона + английский (YouTube обычно говорит на языке телефона)
-    private lateinit var skipWords: List<String>
-    private lateinit var adWords: List<String>
+    private var skipWords: List<String> = listOf("Skip")
+    private var adWords: List<String> = listOf("Ad", "Sponsored")
 
     private val scanRunnable = Runnable {
         scanPending = false
         lastScan = SystemClock.uptimeMillis()
-        adActive = scan()
+        // Любая ошибка при разборе экрана YouTube не должна ронять сервис:
+        // если сервис падает несколько раз подряд, Android сам выключает его в настройках.
+        adActive = try {
+            scan()
+        } catch (t: Throwable) {
+            Log.w(TAG, "Ошибка при проверке экрана", t)
+            false
+        }
         // Пока реклама на экране, проверяем дальше сами, даже если YouTube молчит
         if (adActive) schedule(AD_INTERVAL_MS)
     }
 
     override fun onServiceConnected() {
         isRunning = true
+        try {
+            // Сервис работает — запоминаем это и включаем «сторожа», который напомнит, если сервис выключится
+            Watchdog.markEnabled(this)
+            Watchdog.schedule(this)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Не удалось запустить сторожа", t)
+        }
         val lang = Locale.getDefault().language
         skipWords = (SKIP_SEARCH[lang] ?: emptyList()) + "Skip"
         adWords = (AD_SEARCH[lang] ?: emptyList()) + listOf("Ad", "Sponsored")
@@ -140,9 +154,13 @@ class SkipAdService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event?.packageName?.toString() != YT) return
-        // Все события до ближайшей проверки сливаются в одну проверку
-        schedule(if (adActive) AD_INTERVAL_MS else IDLE_INTERVAL_MS)
+        try {
+            if (event?.packageName?.toString() != YT) return
+            // Все события до ближайшей проверки сливаются в одну проверку
+            schedule(if (adActive) AD_INTERVAL_MS else IDLE_INTERVAL_MS)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Ошибка в обработке события", t)
+        }
     }
 
     /** Ставит одну проверку не раньше, чем через [interval] после предыдущей. */
